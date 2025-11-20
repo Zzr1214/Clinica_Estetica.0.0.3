@@ -1,0 +1,59 @@
+{% extends 'paginas/base.html' %}
+
+{% block titulo %}Confirmar Cancelación de Cita{% endblock %}
+
+{% block contenido %}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-danger">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0"><i class="fas fa-exclamation-triangle"></i> ⚠️ Confirmar Cancelación</h4>
+            </div>
+            <div class="card-body">
+                <h5 class="card-title">Cancelar Cita Registrada</h5>
+                <p>
+                    Usted está a punto de cancelar la cita para: 
+                    <strong>{{ cita.cliente.nombreCliente }}</strong> con el Estilista <strong>{{ cita.colaborador.user.first_name }}</strong>.
+                </p>
+                
+                <div class="alert alert-warning mt-3">
+                    <strong>⚠️ Nota:</strong> Esta acción eliminará permanentemente el registro de la cita y NO se puede deshacer.
+                </div>
+
+                <div class="info-section mb-4 p-3 bg-light rounded">
+                    <h6 class="mb-3">Detalles de la Cita:</h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p class="mb-2"><strong>Teléfono:</strong> {{ cita.cliente.numeroContacto }}</p>
+                            <p class="mb-2"><strong>Email:</strong> {{ cita.cliente.email }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-2"><strong>Fecha Agendada:</strong> 
+                                {% if cita.fecha_agendada %}
+                                    {{ cita.fecha_agendada|date:"d/m/Y H:i" }}
+                                {% else %}
+                                    No especificada
+                                {% endif %}
+                            </p>
+                            <p class="mb-2"><strong>Monto:</strong> ${{ cita.monto_total|floatformat:2 }}</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-between gap-2 mt-4">
+                        <a href="{% url 'agenda_list' %}" class="btn btn-secondary flex-grow-1">
+                            <i class="fas fa-arrow-left"></i> Volver a la Agenda
+                        </a>
+                        <button type="submit" class="btn btn-danger flex-grow-1">
+                            <i class="fas fa-trash-alt"></i> Confirmar Cancelación
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock contenido %}

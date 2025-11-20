@@ -1,0 +1,33 @@
+{% extends 'paginas/base.html' %}
+
+{% block titulo %}No se puede eliminar{% endblock %}
+
+{% block contenido %}
+<div class="card shadow-sm mt-4">
+	<div class="card-header bg-white">
+		<h4 class="mb-0">No se puede eliminar {{ colaborador }}</h4>
+	</div>
+	<div class="card-body">
+		<p>El colaborador no puede ser eliminado porque tiene registros relacionados. A continuación se listan las ventas/servicios asociados:</p>
+		<ul class="list-group mb-3">
+			{% for v in ventas %}
+				<li class="list-group-item d-flex justify-content-between align-items-center">
+					<div>
+						<strong>Venta #{{ v.pk }}</strong>
+						<div class="small text-muted">Fecha: {{ v.fecha_agendada|default:v.created_at|date:"d/m/Y H:i" }}</div>
+					</div>
+					<div>
+						{% if v.get_absolute_url %}
+							<a href="{{ v.get_absolute_url }}" class="btn btn-sm btn-outline-primary">Ver</a>
+						{% endif %}
+						<a href="{% url 'agenda_edit' pk=v.pk %}" class="btn btn-sm btn-outline-secondary">Editar cita</a>
+					</div>
+				</li>
+			{% empty %}
+				<li class="list-group-item">No hay ventas asociadas.</li>
+			{% endfor %}
+		</ul>
+		<a href="{% url 'colaborador_list' %}" class="btn btn-secondary">Volver</a>
+	</div>
+</div>
+{% endblock %}

@@ -1,0 +1,168 @@
+{% extends 'paginas/base.html' %}
+{% load custom_tags %}  {% block titulo %}Inventario de Productos{% endblock %}
+
+{% block contenido %}
+
+<div class="card shadow-sm">
+    <div class="card-header bg-white">
+        <div class="d-flex justify-content-between align-items-center">
+            <h4 class="mb-0" style="color: #7c699c;">Gestión de Inventario</h4>
+            
+            {% if user|es_administrador %}
+            <a class="btn btn-primary" href="{% url 'producto_create' %}">
+                <i class="fas fa-plus"></i> Nuevo Producto
+            </a>
+            {% endif %}
+            
+        </div>
+    </div>
+
+    <div class="card-body">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>SKU</th>
+                        <th>Imagen</th>
+                        <th>Nombre</th>
+                        <th>Stock Actual</th>
+                        <th>Stock Mínimo</th>
+                        <th>Precio</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for producto in productos %}
+                    <tr>
+                        <td>{{ producto.sku }}</td>
+                        
+                        <td>
+                            {% if producto.imagen %}
+                                <img src="{{ producto.imagen.url }}" class="img-thumbnail" 
+                                        style="max-height: 50px;" alt="{{ producto.nombre }}">
+                            {% else %}
+                                <span class="badge bg-secondary">Sin imagen</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <strong>{{ producto.nombre }}</strong>
+                            {% if producto.descripcion %}
+                                <br>
+                                <small class="text-muted">{{ producto.descripcion|truncatechars:50 }}</small>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <span class="{% if producto.stock_actual <= producto.stock_minimo %}text-danger{% endif %}">
+                                {{ producto.stock_actual }} {{ producto.unidad }}
+                            </span>
+                        </td>
+
+                        <td>{{ producto.stock_minimo }} {{ producto.unidad }}</td>
+
+                            <td>{{ producto.precio|moneda }}</td> 
+
+                        <td>
+                            {% if producto.activo %}
+                                <span class="badge bg-success">Activo</span>
+                            {% else %}
+                                <span class="badge bg-danger">Inactivo</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <div class="btn-group" role="group">
+                                <a href="#" class="btn btn-outline-success btn-sm" 
+                                    title="Agregar Stock">
+                                    <i class="fas fa-plus-circle"></i>
+                                </a>
+                                
+                                <a href="{% url 'producto_edit' producto.id %}" class="btn btn-outline-primary btn-sm"
+                                    title="Editar">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                
+                                {% if user|es_administrador %} 
+                                <button type="button" class="btn btn-outline-danger btn-sm" 
+                                        onclick="confirmarEliminacion('{% url 'producto_delete' producto.id %}')"
+                                        title="Eliminar">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center py-4">
+                            <div class="text-muted">
+                                <i class="fas fa-box fa-2x mb-3"></i>
+                                <p>No hay productos registrados en el inventario.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card-footer bg-white">
+        <div class="d-flex justify-content-between align-items-center">
+            <small class="text-muted">Última actualización: {{ now|date:"d/m/Y H:i" }}</small>
+            <div>
+                <span class="badge bg-danger me-2">Stock Bajo</span>
+                <span class="badge bg-success">Stock Normal</span>
+            </div>
+        </div>
+    <!-- Reemplaza el script del modal con esto: -->
+    <form id="deleteForm" method="post" style="display: none;">
+        {% csrf_token %}
+    </form>
+
+    <script>
+    function confirmarEliminacion(url) {
+        document.getElementById('deleteForm').action = url;
+        var modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+        modal.show();
+    }
+
+    function submitDeleteForm() {
+        document.getElementById('deleteForm').submit();
+    }
+    </script>
+    </div>
+</div>
+
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteModalLabel">Confirmar eliminación</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                ¿Estás seguro que deseas eliminar este producto? Esta acción no se puede deshacer.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-danger" onclick="submitDeleteForm()">Eliminar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+{% endblock %}

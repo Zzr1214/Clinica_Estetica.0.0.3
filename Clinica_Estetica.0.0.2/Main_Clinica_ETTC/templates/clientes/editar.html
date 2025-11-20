@@ -1,0 +1,43 @@
+{% extends "paginas/base.html" %}
+
+{% block titulo %}Editar Cliente: {{ cliente.nombreCliente }}{% endblock %}
+
+{% block contenido %}
+
+<div class="card shadow-sm">
+    <div class="card-header bg-white">
+        <h4 class="mb-0" style="color: #7c699c;">{{ titulo }}</h4>
+    </div>
+
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-8 mx-auto"> 
+                <h5 class="card-subtitle mb-4" style="color: #6c6a75;">Modificar Información de {{ cliente.nombreCliente }}</h5>
+                
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <div class="alert alert-info" role="alert">
+                    <i class="fas fa-info-circle"></i>
+                    <strong>RUT:</strong> {{ cliente.rut|default:"No registrado" }} | 
+                    <strong>Estado:</strong> {% if cliente.activo %}<span class="badge bg-success">Activo</span>{% else %}<span class="badge bg-danger">Inactivo</span>{% endif %} | 
+                    <strong>Cumpleaños:</strong> {{ cliente.fechaNacimiento|date:"d M Y" }}{% if cliente.es_su_cumpleanos %} 🎂{% endif %}
+                </div>
+
+                {% include 'clientes/form.html' %} 
+            </div>
+        </div>
+    </div>
+
+    <div class="card-footer bg-white text-center py-3">
+        <small class="text-muted">Complete todos los campos requeridos (*)</small>
+    </div>
+</div>
+
+{% endblock %}

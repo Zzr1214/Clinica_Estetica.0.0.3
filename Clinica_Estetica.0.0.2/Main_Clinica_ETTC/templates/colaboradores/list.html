@@ -1,0 +1,50 @@
+{% extends 'paginas/base.html' %}
+{% load custom_tags %}
+
+{% block titulo %}{{ titulo }}{% endblock %}
+
+{% block contenido %}
+<div class="card shadow-sm mt-4">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h4 class="mb-0" style="color: #7c699c;">Colaboradores</h4>
+        <a href="{% url 'colaborador_create' %}" class="btn btn-primary"><i class="fas fa-user-plus"></i> Nuevo Colaborador</a>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Usuario</th>
+                        <th>Rol</th>
+                        <th>RUT</th>
+                        <th>Teléfono</th>
+                        <th>Fecha Ingreso</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in colaboradores %}
+                    <tr>
+                        <td>{{ c.pk }}</td>
+                        <td>{{ c.user.get_full_name|default:c.user.username }}</td>
+                        <td>{{ c.rol }}</td>
+                        <td>{{ c.rut }}</td>
+                        <td>{{ c.numeroContacto }}</td>
+                        <td>{{ c.fecha_ingreso|date:"d/m/Y H:i" }}</td>
+                        <td>
+                            <a href="{% url 'colaborador_edit' pk=c.pk %}" class="btn btn-sm btn-outline-primary">Editar</a>
+                            <a href="{% url 'colaborador_delete' pk=c.pk %}" class="btn btn-sm btn-outline-danger">Eliminar</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4">No hay colaboradores registrados.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

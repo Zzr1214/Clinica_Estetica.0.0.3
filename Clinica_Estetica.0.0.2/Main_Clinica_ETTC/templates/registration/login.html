@@ -1,0 +1,166 @@
+{% extends "paginas/base.html" %}
+{% load static %}
+
+{% block titulo %}Iniciar Sesión - ETTC Clínica Estética{% endblock %}
+
+{% block contenido %}
+<style>
+    /* 1. Contenedor Principal */
+    .login-box {
+        background-color: #ffffff;
+        border: 2px solid #7c699c;
+        padding: 50px 30px;
+        margin: 50px auto 0;
+        width: 100%;
+        max-width: 400px;
+        text-align: center;
+        border-radius: 12px;
+        box-shadow: 0 0 20px rgba(124, 105, 156, 0.15);
+    }
+
+    /* 2. Estilo del Título */
+    .login-box h3 {
+        color: #7c699c;
+        text-transform: uppercase;
+        margin-bottom: 30px;
+        font-size: 1.5em;
+        border-bottom: 1px solid #e8e6f0;
+        padding-bottom: 15px;
+        font-weight: 600;
+    }
+
+    /* 3. Estilo de los Campos de Entrada y Errores */
+    .login-box .form-group { 
+        margin-bottom: 25px;
+        position: relative;
+    }
+
+    .login-box input { 
+        width: 100%;
+        padding: 12px 15px;
+        border: 2px solid #e8e6f0;
+        background: #f8f7fa;
+        color: #2a2833;
+        border-radius: 8px;
+        font-size: 1.1em;
+        transition: all 0.3s ease;
+    }
+
+    .login-box input::placeholder {
+        color: #6c6a75;
+        opacity: 0.7;
+    }
+
+    .login-box input:focus {
+        border-color: #7c699c;
+        background: #ffffff;
+        box-shadow: 0 0 0 3px rgba(124, 105, 156, 0.1);
+        outline: none;
+    }
+
+    .login-box ul { 
+        list-style: none; 
+        padding: 0; 
+    }
+
+    /* Errores */
+    .login-box .errorlist { 
+        color: #dc3545;
+        font-size: 0.9em;
+        margin: 5px 0;
+        text-align: left;
+        padding: 0 5px;
+    }
+
+    /* 4. Estilo del Botón LOGIN */
+    .login-box button[type="submit"] {
+        background-color: #7c699c;
+        color: #ffffff;
+        border: none;
+        padding: 12px 40px;
+        margin-top: 20px;
+        font-weight: 600;
+        text-transform: uppercase;
+        cursor: pointer;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 6px rgba(124, 105, 156, 0.2);
+        letter-spacing: 1px;
+        font-size: 0.9em;
+    }
+
+    .login-box button[type="submit"]:hover {
+        background-color: #665580;
+        box-shadow: 0 6px 12px rgba(124, 105, 156, 0.3);
+        transform: translateY(-1px);
+    }
+
+    /* 5. Animaciones y efectos adicionales */
+    .login-box input, 
+    .login-box button {
+        transform: scale(1);
+        transition: transform 0.2s ease;
+    }
+
+    .login-box input:focus,
+    .login-box button:active {
+        transform: scale(0.98);
+    }
+
+    /* 6. Responsive ajustes */
+    @media (max-width: 480px) {
+        .login-box {
+            margin: 20px auto;
+            padding: 30px 20px;
+        }
+
+        .login-box h3 {
+            font-size: 1.3em;
+        }
+    }
+</style>
+
+<div class="login-box">
+    <h3>Acceso ETTC Clínica</h3> 
+
+    <form method="post">
+        {% csrf_token %} 
+        
+        {% if form.non_field_errors %}
+            <div class="errorlist">
+                {% for error in form.non_field_errors %}
+                    <p><i class="fas fa-exclamation-circle"></i> {{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% for field in form %}
+            <div class="form-group">
+                {{ field.errors }}
+                {{ field }}
+            </div>
+        {% endfor %}
+
+        <input type="hidden" name="next" value="{{ next }}" />
+        
+        <button type="submit">
+            <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
+        </button>
+    </form>
+</div>
+
+<script>
+    // Agregar placeholders a los campos
+    document.addEventListener('DOMContentLoaded', function() {
+        var usernameField = document.querySelector('input[name="username"]');
+        var passwordField = document.querySelector('input[name="password"]');
+        
+        if (usernameField) {
+            usernameField.placeholder = 'Usuario';
+        }
+        if (passwordField) {
+            passwordField.placeholder = 'Contraseña';
+        }
+    });
+</script>
+{% endblock %}

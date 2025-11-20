@@ -1,0 +1,84 @@
+{% extends "paginas/base.html" %}
+
+{% block titulo %}Gestión de Clientes{% endblock %}
+
+{% block contenido %}
+
+<div class="container mt-5">
+    <div class="text-center mb-5">
+        <h1 style="color: #7c699c; font-weight: 700; font-size: 2.5rem;">Gestión de Clientes</h1>
+        <p class="text-muted" style="font-size: 1.1rem;">Sistema integral para administrar clientes y sus historiales</p>
+    </div>
+
+    <!-- Tarjetas de opciones principales -->
+    <div class="row g-4 justify-content-center mb-5">
+        <!-- Tarjeta: Listar Clientes -->
+        <div class="col-md-5 col-lg-4">
+            <div class="card shadow-sm border-0 h-100" style="transition: transform 0.3s, box-shadow 0.3s;">
+                <div class="card-body text-center p-4">
+                    <div style="font-size: 3rem; color: #7c699c; margin-bottom: 1rem;">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h5 class="card-title" style="color: #7c699c; font-weight: 700;">Listado de Clientes</h5>
+                    <p class="card-text text-muted">Visualiza, busca y administra todos tus clientes registrados.</p>
+                    <a href="{% url 'cliente_list' %}" class="btn btn-primary mt-3">
+                        <i class="fas fa-list"></i> Ver Clientes
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tarjeta: Crear Cliente -->
+        <div class="col-md-5 col-lg-4">
+            <div class="card shadow-sm border-0 h-100" style="transition: transform 0.3s, box-shadow 0.3s;">
+                <div class="card-body text-center p-4">
+                    <div style="font-size: 3rem; color: #65a897; margin-bottom: 1rem;">
+                        <i class="fas fa-user-plus"></i>
+                    </div>
+                    <h5 class="card-title" style="color: #65a897; font-weight: 700;">Nuevo Cliente</h5>
+                    <p class="card-text text-muted">Registra un nuevo cliente en el sistema para comenzar a ofrecerle servicios.</p>
+                    <a href="{% url 'cliente_create' %}" class="btn btn-success mt-3">
+                        <i class="fas fa-plus"></i> Crear Cliente
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Estadísticas (opcional) -->
+    <div class="row g-3 text-center mt-4">
+        <div class="col-md-4">
+            <div class="p-3" style="background: #f8f9fa; border-radius: 12px;">
+                <div style="font-size: 1.5rem; color: #7c699c; font-weight: 700;">
+                    0
+                </div>
+                <small class="text-muted">Clientes Activos</small>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-3" style="background: #f8f9fa; border-radius: 12px;">
+                <div style="font-size: 1.5rem; color: #65a897; font-weight: 700;">
+                    0
+                </div>
+                <small class="text-muted">Cumpleaños Hoy 🎂</small>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-3" style="background: #f8f9fa; border-radius: 12px;">
+                <div style="font-size: 1.5rem; color: #e85a5a; font-weight: 700;">
+                    0
+                </div>
+                <small class="text-muted">Clientes Inactivos</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 24px rgba(124, 105, 156, 0.15) !important;
+    }
+</style>
+
+{% endblock %} 

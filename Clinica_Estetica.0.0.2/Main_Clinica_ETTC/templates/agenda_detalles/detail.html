@@ -1,0 +1,324 @@
+{% extends 'paginas/base.html' %}
+
+{% block titulo %}{{ titulo }}{% endblock %}
+
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mt-4 mb-3">
+    <div>
+        <h3 class="mb-0">Detalle de Cita #{{ cita.pk }}</h3>
+        <div class="small text-muted">Cliente: <strong>{{ cita.cliente.nombreCliente }}</strong> &nbsp;|&nbsp; Colaborador: <strong>{{ cita.colaborador.user.get_full_name|default:cita.colaborador.user.username }}</strong> &nbsp;|&nbsp; Fecha: <strong>{{ cita.fecha_agendada|date:"d/m/Y H:i" }}</strong></div>
+    </div>
+    <div>
+        <a href="{% url 'agenda_list' %}" class="btn btn-outline-secondary">Volver a Agenda</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-3">
+            <div class="card-body">
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} mb-3">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    {# Campos ocultos necesarios para que el ModelForm mantenga valores requeridos #}
+                    <input type="hidden" name="venta-cliente" value="{{ cita.cliente.pk }}" />
+                    <input type="hidden" name="venta-colaborador" value="{{ cita.colaborador.pk }}" />
+                    {% if cita.fecha_agendada %}
+                        <input type="hidden" name="venta-fecha_agendada" value="{{ cita.fecha_agendada|date:'Y-m-d\TH:i' }}" />
+                    {% else %}
+                        <input type="hidden" name="venta-fecha_agendada" value="" />
+                    {% endif %}
+
+                    <h5 class="mb-3">Servicios</h5>
+                    <div class="mb-4">
+                        {% for checkbox in form.servicios_base %}
+                            <div class="form-check mb-2">
+                                {{ checkbox.tag }}
+                                <label class="form-check-label ms-2">{{ checkbox.choice_label }}</label>
+                            </div>
+                        {% empty %}
+                            <div class="text-muted">No hay servicios disponibles.</div>
+                        {% endfor %}
+                    </div>
+
+                    <h5 class="mb-3">Productos</h5>
+                    <div class="table-responsive mb-3">
+                        {{ formset.management_form }}
+                        <table class="table table-sm align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width:55%">Producto</th>
+                                    <th style="width:20%">Cantidad</th>
+                                    <th style="width:15%">Eliminar</th>
+                                </tr>
+                            </thead>
+                            <tbody id="formset-body">
+                                {% for f in formset.forms %}
+                                    <tr class="product-row">
+                                            {{ f.id }}
+                                            <td>{{ f.producto }}</td>
+                                            <td>{{ f.cantidad }}</td>
+                                            <td class="text-center">
+                                                <button type="button" class="btn btn-sm btn-link text-danger remove-row">Eliminar</button>
+                                                <span class="d-none">{{ f.DELETE }}</span>
+                                            </td>
+                                        </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="mb-3">
+                        <button type="button" id="add-product" class="btn btn-sm btn-outline-secondary">Agregar otro producto</button>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" name="save" class="btn btn-outline-primary">Guardar</button>
+                        <button type="submit" name="confirm" class="btn btn-success">Confirmar y Finalizar</button>
+                        <a href="{% url 'agenda_edit' pk=cita.pk %}" class="btn btn-secondary">Editar (avanzado)</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-header">Resumen</div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>Total servicios</span>
+                        <strong id="total-servicios">${{ total_servicios|floatformat:0 }}</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>Total productos</span>
+                        <strong id="total-productos">${{ total_productos|floatformat:0 }}</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>Comisión / margen colaborador</span>
+                        <strong id="colaborador-monto">${{ colaborador_monto|floatformat:0 }}</strong>
+                    </li>
+                    {% if descuento_aplicado %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center text-danger">
+                        <span>Descuento (Cumpleaños 20%)</span>
+                        <strong>- ${{ descuento|floatformat:0 }}</strong>
+                    </li>
+                    {% endif %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center fw-bold">
+                        <span>Total Final</span>
+                        <strong id="monto-final">${{ monto_final|floatformat:0 }}</strong>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Plantilla oculta del formset para clonar filas -->
+<div id="empty-form" class="d-none">
+    <table>
+        <tr class="product-row">
+            {{ formset.empty_form.id }}
+            <td>{{ formset.empty_form.producto }}</td>
+            <td>{{ formset.empty_form.cantidad }}</td>
+            <td class="text-center">
+                <button type="button" class="btn btn-sm btn-link text-danger remove-row">Eliminar</button>
+                <span class="d-none">{{ formset.empty_form.DELETE }}</span>
+            </td>
+        </tr>
+    </table>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+    const addBtn = document.getElementById('add-product');
+    const formsetBody = document.getElementById('formset-body');
+    const totalForms = document.getElementById('id_consumo-TOTAL_FORMS');
+    const form = document.querySelector('form');
+
+    function bindRemoveButtons(container){
+        container.querySelectorAll('.remove-row').forEach(function(btn){
+            if(btn._bound) return; // evitar doble binding
+            btn._bound = true;
+            btn.addEventListener('click', function(){
+                const row = btn.closest('tr');
+                // Buscar input DELETE dentro de la fila (puede ser checkbox o hidden)
+                const deleteInput = row.querySelector('input[type="checkbox"][name$="-DELETE"]') || row.querySelector('input[name$="-DELETE"]');
+                if(deleteInput){
+                    // Si es checkbox, marcarlo; si es hidden, establecer su valor
+                    if(deleteInput.type === 'checkbox'){
+                        deleteInput.checked = true;
+                    } else {
+                        deleteInput.value = 'on';
+                    }
+                    // Ocultar la fila (seguimos manteniéndola en el formset para que Django la procese)
+                    row.style.display = 'none';
+                } else {
+                    // Para filas nuevas que no traen un campo DELETE, creamos el input hidden -DELETE y marcamos
+                    // Identificar el índice de la fila a través del primer input/select encontrado
+                    const anyInput = row.querySelector('input[name], select[name]');
+                    if(anyInput){
+                        const nameMatch = anyInput.name.match(/^(.*-)(\d+)(-.*)$/);
+                        if(nameMatch){
+                            const prefix = nameMatch[1];
+                            const index = nameMatch[2];
+                            const deleteHidden = document.createElement('input');
+                            deleteHidden.type = 'hidden';
+                            deleteHidden.name = prefix + index + '-DELETE';
+                            deleteHidden.value = 'on';
+                            row.appendChild(deleteHidden);
+                            row.style.display = 'none';
+                            // No decrementar TOTAL_FORMS: las filas marcadas como DELETE deben contarse en TOTAL_FORMS
+                        } else {
+                            // Si no conseguimos extraer índice, como fallback eliminar la fila del DOM
+                            row.remove();
+                        }
+                    } else {
+                        row.remove();
+                    }
+                }
+            });
+        });
+    }
+
+    if(addBtn){
+        addBtn.addEventListener('click', function(e){
+            e.preventDefault();
+            const currentIndex = parseInt(totalForms.value);
+            let tpl = document.getElementById('empty-form').innerHTML;
+            tpl = tpl.replace(/__prefix__/g, currentIndex);
+            const tmp = document.createElement('tbody');
+            tmp.innerHTML = tpl.trim();
+            const newRow = document.createElement('tr');
+            Array.from(tmp.querySelectorAll('td')).forEach(function(td){
+                newRow.appendChild(td);
+            });
+            formsetBody.appendChild(newRow);
+            totalForms.value = currentIndex + 1;
+            bindRemoveButtons(newRow);
+        });
+    }
+
+    // Bind remove on existing rows
+    bindRemoveButtons(document);
+
+    // Validación simple antes de enviar: al menos un servicio o producto
+    if(form){
+        form.addEventListener('submit', function(e){
+            // Buscar inputs de servicios: el name depende de Django, buscamos dentro del fieldset de servicios
+            const servicios = document.querySelectorAll('input[name^="venta-servicios_base"]');
+            let servOk = false;
+            servicios.forEach(function(s){ if(s.checked) servOk = true; });
+
+            // Productos: comprobar que exista alguna fila visible no marcada para delete con cantidad > 0
+            let productosOk = false;
+            Array.from(formsetBody.querySelectorAll('tr')).forEach(function(r){
+                if(r.style.display === 'none') return; // ignorar filas marcadas para borrar
+                const qty = r.querySelector('input[name$="-cantidad"]');
+                const prod = r.querySelector('select[name$="-producto"]');
+                if(prod && qty){
+                    const q = parseInt(qty.value) || 0;
+                    if(q > 0) productosOk = true;
+                }
+            });
+
+            if(!servOk && !productosOk){
+                e.preventDefault();
+                alert('Debe seleccionar al menos un servicio o un producto con cantidad mayor a 0 antes de guardar o confirmar.');
+                return false;
+            }
+        });
+    }
+
+    // Cálculo dinámico de totales (servicios + productos + comisión)
+    (function(){
+        // Construir mapas de precios desde datos pasados por el servidor
+        const servicePriceMap = {};
+        const productPriceMap = {};
+        {% for s in available_services %}
+            servicePriceMap['{{ s.pk }}'] = parseFloat('{{ s.precio }}');
+        {% endfor %}
+        {% for p in available_products %}
+            productPriceMap['{{ p.pk }}'] = parseFloat('{{ p.precio }}');
+        {% endfor %}
+
+        const totalServiciosEl = document.getElementById('total-servicios');
+        const totalProductosEl = document.getElementById('total-productos');
+        const colaboradorMontoEl = document.getElementById('colaborador-monto');
+        const montoFinalEl = document.getElementById('monto-final');
+
+        const colaboradorMargen = {{ cita.colaborador.margen_comision|default:0 }};
+
+        function formatMoney(v){
+            try{ return '$' + Intl.NumberFormat('es-CL',{maximumFractionDigits:0}).format(Math.round(v)); }
+            catch(e){ return '$' + Math.round(v); }
+        }
+
+        function recalc(){
+            // Servicios seleccionados
+            let totalServicios = 0;
+            document.querySelectorAll('input[name^="venta-servicios_base"]:checked').forEach(function(cb){
+                const id = cb.value;
+                if(servicePriceMap[id]) totalServicios += servicePriceMap[id];
+            });
+
+            // Productos (formset)
+            let totalProductos = 0;
+            Array.from(formsetBody.querySelectorAll('tr')).forEach(function(r){
+                if(r.style.display === 'none') return;
+                const prodSelect = r.querySelector('select[name$="-producto"]');
+                const qtyInput = r.querySelector('input[name$="-cantidad"]');
+                if(prodSelect && qtyInput){
+                    const pid = prodSelect.value;
+                    const q = parseInt(qtyInput.value) || 0;
+                    if(productPriceMap[pid]) totalProductos += (productPriceMap[pid] * q);
+                }
+            });
+
+            const subtotal = totalServicios + totalProductos;
+
+            // El cliente paga el subtotal (la comisión NO se suma al total del cliente)
+            const subtotalCliente = subtotal;
+
+            // Descuento por cumpleaños: mostrar según variable del servidor
+            {% if descuento_aplicado %}
+                const descuentoAplicado = true;
+            {% else %}
+                const descuentoAplicado = false;
+            {% endif %}
+            let descuento = 0;
+            if(descuentoAplicado){
+                descuento = subtotalCliente * 0.20;
+            }
+
+            const montoFinal = subtotalCliente - descuento;
+
+            // Comisión calculada SOBRE el monto final (después de descuento)
+            const colaboradorMonto = montoFinal * (parseFloat(colaboradorMargen || 0) / 100);
+
+            // Actualizar DOM
+            if(totalServiciosEl) totalServiciosEl.textContent = formatMoney(totalServicios);
+            if(totalProductosEl) totalProductosEl.textContent = formatMoney(totalProductos);
+            if(colaboradorMontoEl) colaboradorMontoEl.textContent = formatMoney(colaboradorMonto);
+            if(montoFinalEl) montoFinalEl.textContent = formatMoney(montoFinal);
+        }
+
+        // Recalcular cuando cambian servicios o productos
+        document.querySelectorAll('input[name^="venta-servicios_base"]').forEach(function(cb){ cb.addEventListener('change', recalc); });
+        // Delegar cambios en formset body
+        formsetBody.addEventListener('change', recalc);
+        // Inicial
+        recalc();
+    })();
+
+});
+</script>
+
+{% endblock %}

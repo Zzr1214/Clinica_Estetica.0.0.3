@@ -1,0 +1,39 @@
+{% extends "paginas/base.html" %}
+{% load custom_tags %} {% block titulo %} ETTC Clínica Estética - Dashboard {% endblock %}
+
+{% block contenido %}
+
+<div class="p-5 rounded" style="background: linear-gradient(to right, #f8f7fa, #f0eef5);">
+    <div class="container">
+        <h2 class="display-4" style="color: #7c699c;">Bienvenido al Sistema de Gestión <br/> ETTC Clínica Estética</h2>
+        <p class="lead mb-4" style="color: #6c6a75;">Sistema integral para la gestión de servicios, inventario y clientes</p>
+        <hr class="my-4" style="border-color: #e8e6f0;">
+
+        <div class="row mt-4">
+            {% if user.is_authenticated %}
+                
+                {% if user|es_administrador %}
+                    <div class="col-md-4 mb-3">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <i class="fas fa-boxes fa-2x mb-3" style="color: #7c699c;"></i>
+                                <h5 class="card-title" style="color: #7c699c;">Gestión de Inventario</h5>
+                                <p class="card-text">Administre productos, stock y proveedores.</p>
+                                
+                                <a class="btn btn-primary" href="{% url 'productos' %}">Ir a Inventario</a>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+                
+                {% else %}
+                <div class="col-12 text-center">
+                    <p class="lead">Por favor, inicie sesión para acceder al sistema.</p>
+                    <a class="btn btn-primary btn-lg" href="{% url 'login' %}" role="button">Iniciar Sesión</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}

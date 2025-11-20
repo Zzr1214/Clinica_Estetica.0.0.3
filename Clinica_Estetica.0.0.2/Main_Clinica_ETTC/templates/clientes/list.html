@@ -1,0 +1,167 @@
+{% extends "paginas/base.html" %}
+
+{% block titulo %}Gestión de Clientes{% endblock %}
+
+{% block contenido %}
+<div class="card shadow-sm">
+    <div class="card-header bg-white">
+        <div class="d-flex justify-content-between align-items-center">
+            <h4 class="mb-0" style="color: #7c699c;">{{ titulo }}</h4>
+            <a class="btn btn-primary" href="{% url 'cliente_create' %}">
+                <i class="fas fa-plus"></i> Nuevo Cliente
+            </a>
+        </div>
+    </div>
+
+    <div class="card-body">
+        <!-- Barra de búsqueda -->
+        <div class="mb-3">
+            <form method="get" class="d-flex gap-2">
+                <input type="text" name="q" class="form-control" placeholder="Buscar por nombre, RUT o teléfono..." value="{{ request.GET.q }}">
+                <button type="submit" class="btn btn-outline-secondary">
+                    <i class="fas fa-search"></i> Buscar
+                </button>
+                {% if request.GET.q %}
+                    <a href="{% url 'cliente_list' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-redo"></i> Limpiar
+                    </a>
+                {% endif %}
+            </form>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- Tabla de clientes -->
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>RUT</th>
+                        <th>Teléfono</th>
+                        <th>Email</th>
+                        <th>Cumpleaños</th>
+                        <th>Estado</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cliente in clientes %}
+                    <tr>
+                        <td><strong>{{ cliente.nombreCliente }}</strong></td>
+                        <td>{{ cliente.rut|default:"No registrado" }}</td>
+                        <td>{{ cliente.numeroContacto }}</td>
+                        <td>{{ cliente.email|default:"-" }}</td>
+                        <td>
+                            {% if cliente.es_su_cumpleanos %}
+                                <span class="badge bg-success">🎂 Hoy</span>
+                            {% else %}
+                                {{ cliente.fechaNacimiento|date:"d/m" }}
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if cliente.activo %}
+                                <span class="badge bg-success">Activo</span>
+                            {% else %}
+                                <span class="badge bg-danger">Inactivo</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <div class="btn-group" role="group">
+                                <a href="{% url 'cliente_edit' cliente.pk %}" class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal" data-url="{% url 'cliente_delete' cliente.pk %}" data-name="{{ cliente.nombreCliente }}">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-muted">
+                            No hay clientes registrados.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Paginación -->
+        {% if clientes.has_other_pages %}
+        <nav aria-label="Paginación clientes" class="mt-3">
+            <ul class="pagination justify-content-center">
+                {% if clientes.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ clientes.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">Anterior</a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled"><span class="page-link">Anterior</span></li>
+                {% endif %}
+
+                {% for num in clientes.paginator.page_range %}
+                    {% if clientes.number == num %}
+                        <li class="page-item active" aria-current="page"><span class="page-link">{{ num }}</span></li>
+                    {% elif num > clientes.number|add:'-3' and num < clientes.number|add:'3' %}
+                        <li class="page-item"><a class="page-link" href="?page={{ num }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">{{ num }}</a></li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if clientes.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ clientes.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">Siguiente</a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled"><span class="page-link">Siguiente</span></li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+
+        <!-- Modal de confirmación de baja -->
+        <div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header bg-danger text-white">
+                        <h5 class="modal-title" id="confirmDeleteModalLabel">Confirmar Baja</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>¿Deseas dar de baja al cliente <strong id="clienteName"></strong>?</p>
+                    </div>
+                    <div class="modal-footer">
+                        <form id="deleteClienteForm" method="post" class="w-100">
+                            {% csrf_token %}
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-secondary flex-fill" data-bs-dismiss="modal">Cancelar</button>
+                                <button type="submit" class="btn btn-danger flex-fill">Confirmar Baja</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            // Configura la acción del formulario del modal cuando se abre
+            const confirmDeleteModal = document.getElementById('confirmDeleteModal')
+            confirmDeleteModal.addEventListener('show.bs.modal', function (event) {
+                const button = event.relatedTarget
+                const url = button.getAttribute('data-url')
+                const name = button.getAttribute('data-name')
+                const form = document.getElementById('deleteClienteForm')
+                form.action = url
+                document.getElementById('clienteName').textContent = name
+            })
+        </script>
+    </div>
+</div>
+{% endblock %}

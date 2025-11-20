@@ -1,0 +1,10 @@
+
+# Dependencias del proyecto Clinica_Estetica ERP
+
+# Framework web principal
+Django==5.2.5
+
+# Librería para manejo de imágenes, necesaria para ImageField en modelos de Django
+Pillow>=9.0
+
+

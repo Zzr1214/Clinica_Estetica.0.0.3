@@ -1,0 +1,71 @@
+{% extends "paginas/base.html" %}
+
+{% block titulo %} Sobre ETTC Clínica Estética {% endblock %}
+
+{% block contenido %}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-10">
+            <h2 class="text-center mb-4" style="color: #7c699c;">Nuestra Clínica</h2>
+            
+            <p class="fs-6 fs-md-5 lh-lg text-start text-md-center mb-5">
+                En ETTC Clínica Estética, nos dedicamos a realzar la belleza natural de cada persona 
+                a través de tratamientos personalizados y servicios de alta calidad. Nuestro equipo 
+                de profesionales altamente capacitados combina experiencia y tecnología de vanguardia 
+                para ofrecer resultados excepcionales en un ambiente relajante y acogedor.
+            </p>
+
+            <div class="row mt-5">
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center">
+                            <h4 class="card-title" style="color: #7c699c;">Experiencia</h4>
+                            <p class="card-text">
+                                Contamos con un equipo de expertos certificados y años de experiencia 
+                                en tratamientos estéticos y cuidado de la piel.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center">
+                            <h4 class="card-title" style="color: #7c699c;">Calidad</h4>
+                            <p class="card-text">
+                                Utilizamos productos y equipos de primera calidad, siguiendo los más 
+                                altos estándares de seguridad e higiene en todos nuestros procedimientos.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center">
+                            <h4 class="card-title" style="color: #7c699c;">Compromiso</h4>
+                            <p class="card-text">
+                                Nos dedicamos a entender las necesidades únicas de cada cliente para 
+                                ofrecer tratamientos personalizados y resultados satisfactorios.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-5">
+                <p class="fs-6 fs-md-5 lh-lg">
+                    Nuestra misión es ayudarte a alcanzar tus objetivos estéticos de manera segura 
+                    y efectiva, brindándote una experiencia profesional y placentera en cada visita.
+                </p>
+
+                {% if not user.is_authenticated %}
+                    <a href="{% url 'login' %}" class="btn btn-primary btn-lg mt-3">Iniciar Sesión</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "paginas/base.html" %}
+
+{% block titulo %}Editar Producto{% endblock %}
+
+{% block contenido %}
+
+<div class="card shadow-sm">
+    <div class="card-header bg-white">
+        <div class="d-flex justify-content-between align-items-center">
+            <h4 class="mb-0" style="color: #7c699c;">Editar Producto</h4>
+            <!-- Muestra el SKU del producto que se está editando -->
+            <span class="badge bg-secondary">SKU: {{ producto.sku }}</span>
+        </div>
+    </div>
+
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-8 mx-auto">
+                <h5 class="card-subtitle mb-4" style="color: #6c6a75;">Modificar Información del Producto</h5>
+
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <!-- Incluye el formulario: se carga con los datos de 'instance=producto' de la vista -->
+                {% include 'productos/form.html' %}
+            </div>
+        </div>
+    </div>
+
+    <div class="card-footer bg-white">
+        <div class="row">
+            <div class="col-md-8 mx-auto">
+                <div class="d-flex justify-content-between align-items-center">
+                    <!-- Nota: Asume que 'updated_at' está en el modelo Producto. Usaremos 'fecha_modificacion'. -->
+                    <small class="text-muted">Última modificación: {{ producto.fecha_modificacion|date:"d/m/Y H:i" }}</small> 
+                    <a href="{% url 'productos' %}" class="btn btn-outline-secondary btn-sm">
+                        <!-- Enlace corregido: usa el nombre de ruta 'productos' definido en urls.py -->
+                        <i class="fas fa-arrow-left"></i> Volver al Inventario
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends 'paginas/base.html' %}
+{% load static %}
+
+{% block titulo %}Crear Cita{% endblock %}
+
+{% block contenido %}
+<div class="card mt-4">
+    <div class="card-header">
+        <h4 style="color: #7c699c;">Crear Nueva Cita / Servicio</h4>
+    </div>
+    <div class="card-body">
+        {% include 'agenda/_form.html' %}
+    </div>
+</div>
+{% endblock %}

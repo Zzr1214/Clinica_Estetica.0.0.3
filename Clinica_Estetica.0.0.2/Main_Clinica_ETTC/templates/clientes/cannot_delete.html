@@ -1,0 +1,34 @@
+{% extends 'paginas/base.html' %}
+
+{% block titulo %}{{ titulo }}{% endblock %}
+
+{% block contenido %}
+<div class="card shadow-sm mt-4">
+    <div class="card-header bg-warning">
+        <h4 class="mb-0">No se puede eliminar el cliente</h4>
+    </div>
+    <div class="card-body">
+        <p class="mb-3">El cliente <strong>{{ cliente.nombreCliente }}</strong> no puede ser eliminado porque tiene citas/ventas asociadas.</p>
+        <p>Por favor elimine primero las siguientes citas asociadas o consulte sus detalles:</p>
+
+        <ul class="list-group mb-3">
+            {% for venta in ventas %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                    <strong>Cita #{{ venta.pk }}</strong> — {{ venta.cliente.nombreCliente }}
+                    <div class="text-muted small">Estilista: {{ venta.colaborador.user.first_name }} — Fecha registro: {{ venta.fecha_registro|date:"d/m/Y H:i" }}</div>
+                </div>
+                <div>
+                    <a href="{% url 'agenda_edit' pk=venta.pk %}" class="btn btn-sm btn-outline-primary">Ver / Completar</a>
+                    <a href="{% url 'agenda_delete' pk=venta.pk %}" class="btn btn-sm btn-outline-danger">Eliminar cita</a>
+                </div>
+            </li>
+            {% empty %}
+            <li class="list-group-item">No se encontraron citas asociadas.</li>
+            {% endfor %}
+        </ul>
+
+        <a href="{% url 'cliente_list' %}" class="btn btn-secondary">Volver al listado de clientes</a>
+    </div>
+</div>
+{% endblock %}

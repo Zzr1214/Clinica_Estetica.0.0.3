@@ -1,0 +1,114 @@
+{% extends "paginas/base.html" %}
+{% load custom_tags %}
+
+{% block titulo %}Venta Finalizada{% endblock %}
+
+{% block contenido %}
+<div class="card shadow-sm">
+    <div class="card-header bg-success text-white">
+        <h4 class="mb-0">{{ titulo }}</h4>
+    </div>
+
+    <div class="card-body">
+        <div class="alert alert-success" role="alert">
+            <i class="fas fa-check-circle"></i>
+            <strong>¡Transacción Completada!</strong>
+        </div>
+
+        <div class="row">
+            <div class="col-md-8 mx-auto">
+                <!-- INFORMACIÓN DE LA VENTA -->
+                <div class="info-section mb-4 p-3 bg-light rounded">
+                    <h5 class="mb-3">Información de la Venta</h5>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Cliente:</strong> {{ venta.cliente.nombreCliente }}</p>
+                            <p><strong>Teléfono:</strong> {{ venta.cliente.numeroContacto }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Estilista:</strong> {{ venta.colaborador.user.first_name|default:venta.colaborador.user.username }}</p>
+                            <p><strong>Fecha:</strong> {{ venta.fecha_registro|date:"d/m/Y H:i" }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SERVICIOS BASE REALIZADOS -->
+                {% if venta.servicios_base.all %}
+                <div class="services-section mb-4 p-3 bg-info bg-opacity-10 rounded border-info border">
+                    <h5 class="mb-3">Servicios Base Realizados</h5>
+                    
+                    <ul class="list-group list-group-flush">
+                        {% for servicio in venta.servicios_base.all %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>{{ servicio.nombre }}</span>
+                            <span class="badge bg-info">${{ servicio.precio|moneda }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <!-- DETALLES DE PRODUCTOS -->
+                {% if items %}
+                <div class="products-section mb-4 p-3 bg-light rounded">
+                    <h5 class="mb-3">Productos Utilizados</h5>
+                    
+                    <table class="table table-sm">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Producto</th>
+                                <th>Cantidad</th>
+                                <th>Precio Unitario</th>
+                                <th>Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items %}
+                            <tr>
+                                <td>{{ item.producto.nombre }}</td>
+                                <td>{{ item.cantidad }} {{ item.producto.unidad }}</td>
+                                <td>{{ item.precio_unitario|moneda }}</td>
+                                <td>{{ item.subtotal|moneda }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endif %}
+
+                <!-- RESUMEN FINANCIERO -->
+                <div class="summary-section mb-4 p-3 bg-light rounded border-top border-5 border-success">
+                    <h5 class="mb-3">Resumen de Pago</h5>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Total Servicios:</strong> ${{ venta.total_servicios|moneda }}</p>
+                            <p><strong>Total Productos:</strong> ${{ venta.total_productos|moneda }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            {% if venta.descuento_aplicado %}
+                            <p class="text-success"><strong>🎂 Descuento Cumpleaños (20%):</strong> Aplicado</p>
+                            {% endif %}
+                            <p class="h5"><strong>TOTAL A PAGAR:</strong> <span class="text-success">${{ venta.monto_total|moneda }}</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- OPCIONES DE ACCIÓN -->
+                <div class="d-flex justify-content-between gap-2 mt-4">
+                    <a href="{% url 'inicio' %}" class="btn btn-outline-secondary flex-grow-1">
+                        <i class="fas fa-home"></i> Volver al Inicio
+                    </a>
+                    <a href="{% url 'cliente_list' %}" class="btn btn-outline-primary flex-grow-1">
+                        <i class="fas fa-users"></i> Ver Clientes
+                    </a>
+                    <button onclick="window.print()" class="btn btn-outline-info flex-grow-1">
+                        <i class="fas fa-print"></i> Imprimir Recibo
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

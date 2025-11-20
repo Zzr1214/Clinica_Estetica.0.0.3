@@ -1,0 +1,435 @@
+{% extends "paginas/base.html" %}
+{% load custom_tags %}
+
+{% block titulo %}Registro de Servicio y Cálculo{% endblock %}
+
+{% block contenido %}
+<div class="card shadow-sm">
+    <div class="card-header bg-white">
+        <h4 class="mb-0" style="color: #7c699c;">{{ titulo }}</h4>
+    </div>
+
+    <div class="card-body">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="post" class="needs-validation" novalidate>
+            {% csrf_token %}
+
+            <div class="row">
+                <div class="col-md-6">
+                    <h5 class="mb-3">Información de la Venta</h5>
+                    
+                    <div class="mb-3">
+                        <label for="{{ venta_form.cliente.id_for_label }}" class="form-label fw-bold">
+                            Cliente *
+                        </label>
+                        {{ venta_form.cliente }}
+                        {% if venta_form.cliente.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in venta_form.cliente.errors %}<p>{{ error }}</p>{% endfor %}
+                            </div>
+                        {% endif %}
+                        <!-- Mostrar info del cliente (cumpleaños, etc.) -->
+                        <small id="clienteInfo" class="text-muted d-block mt-2"></small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ venta_form.colaborador.id_for_label }}" class="form-label fw-bold">
+                            Estilista/Colaborador *
+                        </label>
+                        {{ venta_form.colaborador }}
+                        {% if venta_form.colaborador.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in venta_form.colaborador.errors %}<p>{{ error }}</p>{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ venta_form.fecha_agendada.id_for_label }}" class="form-label fw-bold">
+                            Fecha y Hora Agendada *
+                        </label>
+                        {{ venta_form.fecha_agendada }}
+                        {% if venta_form.fecha_agendada.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in venta_form.fecha_agendada.errors %}<p>{{ error }}</p>{% endfor %}
+                            </div>
+                        {% endif %}
+                        <small class="text-muted">Selecciona la fecha y hora en que se realiza el servicio</small>
+                    </div>
+
+                    <!-- SERVICIOS BASE -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Servicios Base Realizados</label>
+                        <div class="card p-3 bg-info bg-opacity-10 border-info">
+                            {% if venta_form.servicios_base %}
+                                {{ venta_form.servicios_base }}
+                            {% else %}
+                                <p class="text-muted">No hay servicios disponibles</p>
+                            {% endif %}
+                            {% if venta_form.servicios_base.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in venta_form.servicios_base.errors %}<p>{{ error }}</p>{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <small class="text-muted d-block mt-2">Selecciona todos los servicios que se realizaron</small>
+                    </div>
+
+                    <!-- RESUMEN DE CÁLCULO -->
+                    <div class="card mt-4 bg-light border-primary">
+                        <div class="card-body p-3">
+                            <h6 class="card-title mb-3">💰 Resumen de Cálculo</h6>
+                            
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Servicios Base:</span>
+                                <strong id="subtotalServicios">$0.00</strong>
+                            </div>
+
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Productos Consumidos:</span>
+                                <strong id="subtotalProductos">$0.00</strong>
+                            </div>
+
+                            <div class="d-flex justify-content-between mb-2" id="margenRow" style="display: none;">
+                                <span>Margen del Colaborador (<span id="margenPct">0</span>%):</span>
+                                <strong id="montoMargen" class="text-warning">+$0.00</strong>
+                            </div>
+
+                            <div class="d-flex justify-content-between mb-2 pb-2 border-bottom">
+                                <span>Subtotal:</span>
+                                <strong id="subtotalFinal">$0.00</strong>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between mb-2" id="descuentoRow" style="display: none;">
+                                <span>🎂 Descuento Cumpleaños (20%):</span>
+                                <strong id="descuentoAplicado" class="text-success">-$0.00</strong>
+                            </div>
+
+                            <hr class="my-2">
+                            
+                            <div class="d-flex justify-content-between">
+                                <h6 class="mb-0">TOTAL A PAGAR:</h6>
+                                <h5 class="mb-0 text-primary" id="totalFinal">$0.00</h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <h5 class="mb-3">📦 Productos Consumidos</h5>
+                    
+                    <div id="formset" class="mb-3">
+                        {{ formset.management_form }}
+                        {% for form in formset %}
+                            <div class="card mb-2 p-3 product-item">
+                                {% if form.non_form_errors %}
+                                    <div class="alert alert-danger">
+                                        {{ form.non_form_errors }}
+                                    </div>
+                                {% endif %}
+                                
+                                <div class="row g-2">
+                                    <div class="col-md-8">
+                                        <label class="form-label small">Producto</label>
+                                        {{ form.producto }}
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label small">Cantidad</label>
+                                        {{ form.cantidad }}
+                                    </div>
+                                    <div class="col-md-1 d-flex align-items-end">
+                                        {% if form.instance.pk %}
+                                            <div class="form-check">
+                                                <label class="form-check-label" title="Marcar para eliminar">
+                                                    {{ form.DELETE }}
+                                                </label>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                <!-- Mostrar subtotal de este item -->
+                                <div class="mt-2 p-2 bg-light rounded">
+                                    <small class="text-muted">
+                                        Subtotal: <strong id="subtotal-{{ forloop.counter0 }}" class="product-subtotal">$0.00</strong>
+                                    </small>
+                                </div>
+
+                                {% if form.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for field, errors in form.errors.items %}
+                                            <p>{{ field }}: {% for error in errors %}{{ error }}{% endfor %}</p>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <small class="text-muted">💡 Se restará el stock automáticamente al finalizar.</small>
+                </div>
+            </div>
+
+            <hr class="my-4">
+
+            <div class="d-flex justify-content-between">
+                <a href="{% url 'inicio' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left"></i> Volver
+                </a>
+                <button type="submit" class="btn btn-success btn-lg" id="submitBtn">
+                    <i class="fas fa-check-circle"></i> Finalizar Servicio
+                </button>
+            </div>
+        </form>
+
+        <script>
+        // Variables globales
+        let productosData = {};
+        let clientesData = {};
+        let fechaNacimientosClientes = {};
+
+        // Cargar datos de productos (nombre, precio)
+        document.addEventListener('DOMContentLoaded', function() {
+            // Obtener datos de productos desde los select
+            const productoSelects = document.querySelectorAll('[name*="producto"]');
+            productoSelects.forEach(select => {
+                for (let option of select.options) {
+                    if (option.value) {
+                        productosData[option.value] = {
+                            nombre: option.text,
+                            precio: parseFloat(option.dataset.price || 0)
+                        };
+                    }
+                }
+            });
+
+            // Obtener datos de clientes (fecha nacimiento)
+            const clienteSelect = document.querySelector('[name*="cliente"]');
+            if (clienteSelect) {
+                for (let option of clienteSelect.options) {
+                    if (option.value) {
+                        // Intentar extraer fecha de nacimiento del dataset si está disponible
+                        fechaNacimientosClientes[option.value] = option.dataset.fechaNacimiento || null;
+                    }
+                }
+            }
+
+            // Calcular totales inicialmente
+            actualizarTotales();
+
+            // Agregar listeners a campos de cantidad y producto
+            document.querySelectorAll('[name*="producto"], [name*="cantidad"]').forEach(field => {
+                field.addEventListener('change', actualizarTotales);
+                field.addEventListener('input', actualizarTotales);
+            });
+
+            // Listener para cambios en cliente
+            if (clienteSelect) {
+                clienteSelect.addEventListener('change', function() {
+                    actualizarInfoCliente(this.value);
+                    actualizarTotales();
+                });
+            }
+
+            // Listener para cambios en colaborador
+            const colaboradorSelect = document.querySelector('[name*="colaborador"]');
+            if (colaboradorSelect) {
+                colaboradorSelect.addEventListener('change', actualizarTotales);
+            }
+
+            // Listener para cambios en servicios base
+            document.querySelectorAll('[name*="servicios_base"]').forEach((checkbox) => {
+                checkbox.addEventListener('change', actualizarTotales);
+            });
+
+            // Listener para cambios en fecha agendada
+            const fechaAgendadaInput = document.querySelector('[name*="fecha_agendada"]');
+            if (fechaAgendadaInput) {
+                fechaAgendadaInput.addEventListener('change', actualizarTotales);
+            }
+        });
+
+        function actualizarInfoCliente(clienteId) {
+            const info = document.getElementById('clienteInfo');
+            if (clienteId) {
+                info.textContent = '📅 Cliente seleccionado. Verificando cumpleaños...';
+            } else {
+                info.textContent = '';
+            }
+        }
+
+        function actualizarTotales() {
+            let totalProductos = 0;
+            let totalServicios = 0;
+            let margenComision = 0;
+            let descuento = 0;
+
+            // ========== CÁLCULO 1: SERVICIOS BASE ==========
+            // Iterar sobre checkboxes de servicios
+            document.querySelectorAll('[name*="servicios_base"]').forEach((checkbox) => {
+                if (checkbox.checked) {
+                    const label = checkbox.nextElementSibling;
+                    if (label) {
+                        const textoLabel = label.textContent;
+                        // Extraer precio del formato: "Nombre - $precio"
+                        const match = textoLabel.match(/\$([0-9,.]+)/);
+                        if (match) {
+                            const precio = parseFloat(match[1].replace(/\./g, '').replace(',', '.'));
+                            totalServicios += precio;
+                        }
+                    }
+                }
+            });
+
+            // ========== CÁLCULO 2: PRODUCTOS ==========
+            // Iterar sobre cada producto agregado
+            document.querySelectorAll('.product-item').forEach((item, index) => {
+                const selectProducto = item.querySelector('[name*="producto"]');
+                const inputCantidad = item.querySelector('[name*="cantidad"]');
+                const checkDelete = item.querySelector('[name*="DELETE"]');
+
+                // Si está marcado para borrar, ignorar
+                if (checkDelete && checkDelete.checked) {
+                    const subtotalElem = document.getElementById(`subtotal-${index}`);
+                    if (subtotalElem) {
+                        subtotalElem.textContent = '$0.00';
+                    }
+                    return;
+                }
+
+                if (selectProducto && selectProducto.value && inputCantidad && inputCantidad.value) {
+                    const cantidad = parseFloat(inputCantidad.value) || 0;
+                    const optionSeleccionada = selectProducto.options[selectProducto.selectedIndex];
+                    
+                    // Extraer precio del text del option (formato: "Nombre - $precio")
+                    let precio = 0;
+                    const textoOption = optionSeleccionada.text;
+                    const match = textoOption.match(/\$([0-9,.]+)/);
+                    if (match) {
+                        precio = parseFloat(match[1].replace(/\./g, '').replace(',', '.'));
+                    }
+
+                    const subtotal = cantidad * precio;
+                    totalProductos += subtotal;
+
+                    // Mostrar subtotal del item
+                    const subtotalElem = document.getElementById(`subtotal-${index}`);
+                    if (subtotalElem) {
+                        subtotalElem.textContent = 
+                            '$' + subtotal.toLocaleString('es-CL', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                    }
+                }
+            });
+
+            // ========== CÁLCULO 3: MARGEN DEL COLABORADOR ==========
+            const colaboradorSelect = document.querySelector('[name*="colaborador"]');
+            if (colaboradorSelect && colaboradorSelect.value) {
+                const optionSeleccionada = colaboradorSelect.options[colaboradorSelect.selectedIndex];
+                const textoOption = optionSeleccionada.text;
+                
+                // Extraer margen si está en el texto (formato: "Nombre (0%)")
+                const matchMargen = textoOption.match(/\((\d+(?:[\.,]\d+)?)\%\)/);
+                if (matchMargen) {
+                    margenComision = parseFloat(matchMargen[1].replace(',', '.'));
+                }
+            }
+
+            // ========== CÁLCULO FINAL ==========
+            const subtotal = totalServicios + totalProductos;
+            const dineroMargen = subtotal * (margenComision / 100);
+            const subtotalConMargen = subtotal + dineroMargen;
+            
+            let totalFinal = subtotalConMargen;
+            descuento = 0;
+
+            // Verificar si la fecha agendada coincide con el cumpleaños del cliente
+            const clienteSelect = document.querySelector('[name*="cliente"]');
+            const fechaAgendadaInput = document.querySelector('[name*="fecha_agendada"]');
+            
+            if (clienteSelect && clienteSelect.value && fechaAgendadaInput && fechaAgendadaInput.value) {
+                const fechaAgendada = new Date(fechaAgendadaInput.value);
+                const diaAgendado = fechaAgendada.getDate();
+                const mesAgendado = fechaAgendada.getMonth() + 1;
+                
+                // Para verificación real necesitaríamos AJAX, pero por ahora mostrar estimación
+                // Placeholder: asumimos que el servidor validará
+                descuento = subtotalConMargen * 0.20;
+                totalFinal = subtotalConMargen - descuento;
+            }
+
+            // ========== ACTUALIZAR UI ==========
+            document.getElementById('subtotalServicios').textContent = 
+                '$' + totalServicios.toLocaleString('es-CL', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            
+            document.getElementById('subtotalProductos').textContent = 
+                '$' + totalProductos.toLocaleString('es-CL', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            
+            // Mostrar/ocultar margen
+            const margenRow = document.getElementById('margenRow');
+            if (margenComision > 0 && subtotal > 0) {
+                margenRow.style.display = 'flex';
+                document.getElementById('margenPct').textContent = margenComision.toFixed(0);
+                document.getElementById('montoMargen').textContent = 
+                    '+$' + dineroMargen.toLocaleString('es-CL', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            } else {
+                margenRow.style.display = 'none';
+            }
+            
+            document.getElementById('subtotalFinal').textContent = 
+                '$' + subtotalConMargen.toLocaleString('es-CL', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            
+            // Mostrar/ocultar descuento
+            const descuentoRow = document.getElementById('descuentoRow');
+            if (descuento > 0) {
+                descuentoRow.style.display = 'flex';
+                document.getElementById('descuentoAplicado').textContent = 
+                    '-$' + descuento.toLocaleString('es-CL', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            } else {
+                descuentoRow.style.display = 'none';
+            }
+            
+            document.getElementById('totalFinal').textContent = 
+                '$' + totalFinal.toLocaleString('es-CL', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+
+            // Cambiar color del botón si hay descuento
+            const submitBtn = document.getElementById('submitBtn');
+            if (submitBtn) {
+                if (descuento > 0) {
+                    submitBtn.classList.remove('btn-success');
+                    submitBtn.classList.add('btn-warning');
+                    submitBtn.innerHTML = '<i class="fas fa-check-circle"></i> Finalizar Servicio (⭐ Con Descuento)';
+                } else {
+                    submitBtn.classList.remove('btn-warning');
+                    submitBtn.classList.add('btn-success');
+                    submitBtn.innerHTML = '<i class="fas fa-check-circle"></i> Finalizar Servicio';
+                }
+            }
+        }
+        </script>
+    </div>
+</div>
+
+<script>
+    (function () {
+        'use strict'
+        const forms = document.querySelectorAll('.needs-validation')
+        Array.from(forms).forEach(form => {
+            form.addEventListener('submit', event => {
+                if (!form.checkValidity()) {
+                    event.preventDefault()
+                    event.stopPropagation()
+                }
+                form.classList.add('was-validated')
+            }, false)
+        })
+    })()
+</script>
+{% endblock %}

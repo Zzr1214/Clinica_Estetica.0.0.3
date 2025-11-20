@@ -1,0 +1,58 @@
+{% load static %}
+
+{# Partial: Formulario para crear/editar una cita (VentaServicio) #}
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    {% if venta_form.non_field_errors %}
+        <div class="alert alert-danger">{{ venta_form.non_field_errors }}</div>
+    {% endif %}
+
+    <div class="mb-3">
+        {{ venta_form.cliente.label_tag }}
+        {{ venta_form.cliente }}
+        {{ venta_form.cliente.errors }}
+    </div>
+
+    <div class="mb-3">
+        {{ venta_form.colaborador.label_tag }}
+        {{ venta_form.colaborador }}
+        {{ venta_form.colaborador.errors }}
+    </div>
+
+    <hr>
+    <h6>Productos consumidos</h6>
+
+    {{ formset.management_form }}
+    <div id="consumo-list">
+        {% for form in formset.forms %}
+            <div class="card mb-2 p-2">
+                <div class="row g-2 align-items-end">
+                    <div class="col-md-7">
+                        {{ form.producto.label_tag }}
+                        {{ form.producto }}
+                        {{ form.producto.errors }}
+                    </div>
+                    <div class="col-md-3">
+                        {{ form.cantidad.label_tag }}
+                        {{ form.cantidad }}
+                        {{ form.cantidad.errors }}
+                    </div>
+                    <div class="col-md-2">
+                        {% if form.DELETE %}
+                            {{ form.DELETE }}
+                            <label class="form-check-label">Eliminar</label>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <p class="text-muted">No hay productos agregados.</p>
+        {% endfor %}
+    </div>
+
+    <div class="mt-3">
+        <button type="submit" class="btn btn-success">Guardar</button>
+        <a href="{% url 'agenda_list' %}" class="btn btn-secondary">Cancelar</a>
+    </div>
+</form>

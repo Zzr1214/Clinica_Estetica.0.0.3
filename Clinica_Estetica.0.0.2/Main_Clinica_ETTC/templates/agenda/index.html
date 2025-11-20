@@ -1,0 +1,17 @@
+{% extends 'paginas/base.html' %}
+{% load static %}
+
+{% block titulo %}Agenda - Índice{% endblock %}
+
+{% block contenido %}
+<div class="card mt-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h4 style="color: #7c699c;">Agenda - Índice</h4>
+        <a class="btn btn-primary" href="{% url 'servicio_registro' %}">Nuevo Servicio</a>
+    </div>
+
+    <div class="card-body">
+        {% include 'agenda/list.html' %}
+    </div>
+</div>
+{% endblock %}
